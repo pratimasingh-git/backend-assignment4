@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SecureConnect Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            padding: 30px;
+        }
+
+        .chat-box {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        #messages {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 4px 0;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-box">
+    <h2>SecureConnect Chat</h2>
+
+    <input id="sender" placeholder="Enter your name">
+
+    <div id="messages"></div>
+
+    <input id="message" placeholder="Type a message">
+
+    <button onclick="sendMessage()">Send Message</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+    const socket = io();
+
+    const messages = document.getElementById("messages");
+
+    function sendMessage() {
+        const sender = document.getElementById("sender").value;
+        const message = document.getElementById("message").value;
+
+        if (!sender || !message) {
+            alert("Please enter your name and message");
+            return;
+        }
+
+        socket.emit("sendMessage", { sender, message });
+
+        document.getElementById("message").value = "";
+    }
+
+    socket.on("receiveMessage", (data) => {
+        const p = document.createElement("p");
+        p.textContent = data.sender + ": " + data.message;
+
+        messages.appendChild(p);
+    });
+</script>
+
+</body>
+</html>
